@@ -2274,21 +2274,20 @@ def _open_modal_at_step(state, target_step):
     if new_state["current_step"] == 1:
         if new_state.get("sample_name"):
             new_state["pb_note"] = (
-                f"Đã nạp {new_state['sample_name']} ({int(new_state['api_count']):,} API). "
-                "Nhấn Tiếp tục: Mã hóa AES-256-GCM."
+                f"Đã nạp {new_state['sample_name']} ({int(new_state['api_count']):,} API) — sẵn sàng mã hóa"
             )
         else:
-            new_state["pb_note"] = "Bước 1/4: Chọn một mẫu từ Test Set để bắt đầu."
+            new_state["pb_note"] = "Bước 1/4: Chọn một mẫu từ tập test EMBER2024 để bắt đầu"
         new_state["pb_tone"] = "active"
     elif new_state["current_step"] == 2:
-        new_state["pb_note"] = "Bước 2/4: Máy gửi (Client) xem lại gói tin mã hóa AES-256-GCM."
+        new_state["pb_note"] = "Bước 2/4: Gói tin đã được mã hóa AES-256-GCM tại máy gửi"
         new_state["pb_tone"] = "active"
     elif new_state["current_step"] == 3:
         if new_state.get("transit_state") == "tampered":
-            new_state["pb_note"] = "Bước 3/4: Gói tin trên đường truyền ĐÃ BỊ SỬA (MITM). Chuyển sang Bước 4 để kiểm chứng máy chủ chặn."
+            new_state["pb_note"] = "Bước 3/4: Gói tin trên mạng đã bị sửa — chuyển sang Bước 4 để kiểm tra"
             new_state["pb_tone"] = "error"
         else:
-            new_state["pb_note"] = "Bước 3/4: Gói tin đi từ Máy gửi → Kênh mạng → Máy chủ. Bạn có thể gửi nguyên vẹn hoặc giả lập MITM."
+            new_state["pb_note"] = "Bước 3/4: Có thể gửi nguyên vẹn hoặc thử sửa 1 byte để giả lập MITM"
             new_state["pb_tone"] = "active"
     return _render_wizard_bundle(new_state)
 
@@ -2326,7 +2325,7 @@ def on_select_sample(sample_name, state):
         new_state["verdict_note"] = ""
         new_state["confidence"] = None
         new_state["max_step"] = 1
-        new_state["pb_note"] = "Bước 1/4: Chọn một mẫu từ Test Set để bắt đầu."
+        new_state["pb_note"] = "Bước 1/4: Chọn một mẫu từ tập test EMBER2024 để bắt đầu"
         new_state["pb_tone"] = "active"
         return (
             new_state,
@@ -2356,7 +2355,7 @@ def on_select_sample(sample_name, state):
         new_state["verdict_note"] = ""
         new_state["confidence"] = None
         new_state["max_step"] = 1
-    new_state["pb_note"] = f"Đã nạp {sample_name} ({api_count:,} API). Nhấn Tiếp tục: Mã hóa AES-256-GCM."
+    new_state["pb_note"] = f"Đã nạp {sample_name} ({api_count:,} API) — nhấn Tiếp tục để mã hóa"
     new_state["pb_tone"] = "active"
     max_step = int(new_state.get("max_step", 1))
     return (
@@ -2389,13 +2388,13 @@ def on_encrypt_and_next(sample_name, state):
     new_state["modal_open"] = True
     if not sample_name:
         new_state["current_step"] = 1
-        new_state["pb_note"] = "Vui lòng chọn mẫu kiểm tra trước khi mã hóa."
+        new_state["pb_note"] = "Chưa chọn mẫu kiểm tra"
         new_state["pb_tone"] = "active"
         warn = _render_status_card(
             "warning",
             "Thiếu mẫu",
             "Chưa chọn mẫu kiểm tra",
-            "Hãy chọn một mẫu trong danh sách hoặc bấm Chọn ngẫu nhiên trước khi tiếp tục."
+            "Hãy chọn một mẫu trong danh sách hoặc bấm Chọn ngẫu nhiên trước khi mã hóa"
         )
         return (
             *_render_wizard_bundle(new_state),
@@ -2441,7 +2440,7 @@ def on_encrypt_and_next(sample_name, state):
     new_state["current_step"] = 2
     new_state["max_step"] = max(2, int(new_state.get("max_step", 1)))
     new_state["pb_note"] = (
-        f"Bước 2/4: Máy gửi (Client) đã mã hóa {sample_name} thành gói tin {total_bytes:,} bytes. Sẵn sàng gửi lên mạng."
+        f"Bước 2/4: Đã mã hóa {sample_name} thành {total_bytes:,} bytes — sẵn sàng gửi lên mạng"
     )
     new_state["pb_tone"] = "active"
 
@@ -2471,7 +2470,7 @@ def on_go_step1(state):
     new_state = _clone_wizard_state(state)
     new_state["current_step"] = 1
     new_state["modal_open"] = True
-    new_state["pb_note"] = "Bước 1/4: Chọn hoặc đổi mẫu kiểm tra."
+    new_state["pb_note"] = "Bước 1/4: Chọn hoặc đổi mẫu kiểm tra"
     new_state["pb_tone"] = "active"
     return _render_wizard_bundle(new_state)
 
@@ -2480,7 +2479,7 @@ def on_go_step2(state):
     new_state = _clone_wizard_state(state)
     new_state["current_step"] = 2
     new_state["modal_open"] = True
-    new_state["pb_note"] = "Bước 2/4: Máy gửi (Client) xem lại gói tin mã hóa AES-256-GCM."
+    new_state["pb_note"] = "Bước 2/4: Gói tin đã được mã hóa AES-256-GCM tại máy gửi"
     new_state["pb_tone"] = "active"
     return _render_wizard_bundle(new_state)
 
@@ -2491,10 +2490,10 @@ def on_go_step3(state):
     new_state["max_step"] = max(3, int(new_state.get("max_step", 1)))
     new_state["modal_open"] = True
     if new_state.get("transit_state") == "tampered":
-        new_state["pb_note"] = "Bước 3/4: Gói tin trên đường truyền ĐÃ BỊ SỬA (MITM). Tiếp tục Bước 4 để kiểm chứng máy chủ chặn."
+        new_state["pb_note"] = "Bước 3/4: Gói tin trên mạng đã bị sửa — sang Bước 4 để xem máy chủ chặn"
         new_state["pb_tone"] = "error"
     else:
-        new_state["pb_note"] = "Bước 3/4: Gói tin đi từ Máy gửi → Kênh mạng → Máy chủ. Bạn có thể gửi nguyên vẹn hoặc giả lập MITM sửa gói tin."
+        new_state["pb_note"] = "Bước 3/4: Gửi nguyên vẹn sang máy chủ hoặc thử sửa 1 byte để giả lập MITM"
         new_state["pb_tone"] = "active"
     return _render_wizard_bundle(new_state)
 
@@ -2517,7 +2516,7 @@ def on_tamper_payload(current_payload, state):
     tampered = current_payload[:pos] + flipped + current_payload[pos + 1 :]
     log_warn("security", "Simulated ciphertext tampering in demo UI", hex_offset=pos)
     new_state["transit_state"] = "tampered"
-    new_state["pb_note"] = f"Bước 3/4: MITM đã sửa ký tự HEX #{pos} ('{ch}' → '{flipped}'). Nhấn tiếp tục để xem Máy chủ chặn."
+    new_state["pb_note"] = f"Bước 3/4: Đã sửa ký tự HEX #{pos} ('{ch}' → '{flipped}') — sang Bước 4 để kiểm tra"
     new_state["pb_tone"] = "error"
     return (
         new_state,
@@ -2527,7 +2526,7 @@ def on_tamper_payload(current_payload, state):
         _render_network_transit_diagram(
             "tampered",
             total_bytes=len(tampered) // 2,
-            detail=f"Kẻ tấn công đã sửa ký tự HEX #{pos} ('{ch}' → '{flipped}') trên đường truyền."
+            detail=f"Đã sửa ký tự HEX #{pos} ('{ch}' → '{flipped}') trên đường truyền"
         )
     )
 
@@ -2544,7 +2543,7 @@ def on_restore_payload(original_payload, state):
             _render_network_transit_diagram("idle")
         )
     new_state["transit_state"] = "intact"
-    new_state["pb_note"] = "Bước 3/4: Đã khôi phục gói tin nguyên vẹn. Sẵn sàng giải mã & phân loại ở Bước 4."
+    new_state["pb_note"] = "Bước 3/4: Đã khôi phục gói tin gốc — sẵn sàng giải mã ở Bước 4"
     new_state["pb_tone"] = "active"
     return (
         new_state,
@@ -2567,7 +2566,7 @@ def on_manual_edit_payload(current_payload, original_payload, state):
         )
     if current_payload == original_payload:
         new_state["transit_state"] = "intact"
-        new_state["pb_note"] = "Bước 3/4: Gói tin khớp nguyên bản. Sẵn sàng giải mã tại Máy chủ."
+        new_state["pb_note"] = "Bước 3/4: Gói tin khớp bản gốc — sẵn sàng giải mã tại máy chủ"
         new_state["pb_tone"] = "active"
         return (
             new_state,
@@ -2576,7 +2575,7 @@ def on_manual_edit_payload(current_payload, original_payload, state):
             _render_network_transit_diagram("intact", total_bytes=len(original_payload) // 2)
         )
     new_state["transit_state"] = "tampered"
-    new_state["pb_note"] = "Bước 3/4: Bạn đã sửa thủ công chuỗi HEX — Máy chủ sẽ phát hiện sai Auth Tag ở Bước 4."
+    new_state["pb_note"] = "Bước 3/4: Chuỗi HEX đã thay đổi — máy chủ sẽ phát hiện sai Auth Tag ở Bước 4"
     new_state["pb_tone"] = "error"
     return (
         new_state,
@@ -2585,7 +2584,7 @@ def on_manual_edit_payload(current_payload, original_payload, state):
         _render_network_transit_diagram(
             "tampered",
             total_bytes=len(current_payload or "") // 2,
-            detail="Bạn đã tự chỉnh sửa thủ công chuỗi HEX của gói tin trên đường truyền."
+            detail="Chuỗi HEX trên đường truyền đã bị chỉnh sửa thủ công"
         )
     )
 
@@ -2601,15 +2600,15 @@ def server_decrypt_and_analyze(received_payload, original_sha256, state):
 
     if not received_payload:
         new_state["verdict_state"] = "blocked"
-        new_state["verdict_note"] = "Payload trống tại máy chủ."
+        new_state["verdict_note"] = "Chưa có dữ liệu mã hóa tại máy chủ"
         new_state["confidence"] = None
-        new_state["pb_note"] = "Chưa có bản mã tại máy chủ."
+        new_state["pb_note"] = "Chưa có dữ liệu mã hóa để giải mã"
         new_state["pb_tone"] = "error"
         return (
             *_render_wizard_bundle(new_state),
-            _render_verdict_card("blocked", "Chưa có bản mã để giải mã. Hãy quay lại Bước 1–3."),
+            _render_verdict_card("blocked", "Chưa có gói tin để giải mã — quay lại Bước 1–3"),
             _render_metrics_grid(),
-            _render_verify_card("error", "Payload trống."),
+            _render_verify_card("error", "Payload trống"),
             "",
             ""
         )
@@ -2630,15 +2629,15 @@ def server_decrypt_and_analyze(received_payload, original_sha256, state):
                 actual_prefix=recovered_sha256[:12]
             )
             new_state["verdict_state"] = "blocked"
-            new_state["verdict_note"] = "SHA-256 không khớp với bản gốc — đã chặn SeMalBERT."
+            new_state["verdict_note"] = "SHA-256 không khớp bản gốc — đã chặn SeMalBERT"
             new_state["confidence"] = None
-            new_state["pb_note"] = "Bị chặn tại Bước 4: SHA-256 không khớp với bản gốc."
+            new_state["pb_note"] = "Bước 4/4: Bị chặn do SHA-256 không khớp bản gốc"
             new_state["pb_tone"] = "error"
             return (
                 *_render_wizard_bundle(new_state),
-                _render_verdict_card("blocked", "Giá trị băm SHA-256 sai lệch nên tiến trình suy luận SeMalBERT bị chặn."),
+                _render_verdict_card("blocked", "SHA-256 sau giải mã sai lệch nên máy chủ từ chối chạy SeMalBERT"),
                 _render_metrics_grid(),
-                _render_verify_card("error", "SHA-256 sau giải mã không trùng khớp với dữ liệu ban đầu."),
+                _render_verify_card("error", "SHA-256 sau giải mã không trùng khớp bản gốc"),
                 recovered_sequence,
                 recovered_sha256
             )
@@ -2664,9 +2663,9 @@ def server_decrypt_and_analyze(received_payload, original_sha256, state):
             confidence_pct=round(float(confidence), 2)
         )
         new_state["verdict_state"] = "malware" if prediction == 1 else "benign"
-        new_state["verdict_note"] = f"SeMalBERT phân loại: {verdict}"
+        new_state["verdict_note"] = f"SeMalBERT dự đoán: {verdict}"
         new_state["confidence"] = float(confidence)
-        new_state["pb_note"] = f"Hoàn tất 4/4 bước — SeMalBERT phân loại: {verdict} (độ tin cậy {confidence:.2f}%)."
+        new_state["pb_note"] = f"Hoàn tất 4/4 bước — SeMalBERT dự đoán {verdict} ({confidence:.2f}%)"
         new_state["pb_tone"] = "success"
         return (
             *_render_wizard_bundle(new_state),
@@ -2685,15 +2684,15 @@ def server_decrypt_and_analyze(received_payload, original_sha256, state):
         )
         err_detail = str(e) or type(e).__name__
         new_state["verdict_state"] = "blocked"
-        new_state["verdict_note"] = "Authentication Tag không hợp lệ — phát hiện sửa đổi gói tin."
+        new_state["verdict_note"] = "Auth Tag không hợp lệ — phát hiện gói tin bị sửa"
         new_state["confidence"] = None
-        new_state["pb_note"] = "Bị chặn tại Bước 4: Authentication Tag không hợp lệ (phát hiện sửa đổi)."
+        new_state["pb_note"] = "Bước 4/4: Bị chặn do Auth Tag không hợp lệ"
         new_state["pb_tone"] = "error"
         return (
             *_render_wizard_bundle(new_state),
-            _render_verdict_card("blocked", "Phát hiện gói tin bị chỉnh sửa trên đường truyền nên máy chủ từ chối chạy SeMalBERT."),
+            _render_verdict_card("blocked", "Gói tin đã bị sửa trên đường truyền nên máy chủ từ chối chạy SeMalBERT"),
             _render_metrics_grid(),
-            _render_verify_card("error", f"AES-256-GCM từ chối gói tin ({err_detail})."),
+            _render_verify_card("error", f"AES-256-GCM từ chối gói tin ({err_detail})"),
             "",
             ""
         )
@@ -2799,25 +2798,25 @@ with gr.Blocks(**_blocks_kwargs) as app:
 
     with gr.Row(elem_classes="cl-jump-bar"):
         jump_step1_btn = gr.Button(
-            "Mở Bước 1 · Chọn mẫu",
+            "Bước 1 · Chọn mẫu",
             variant="secondary",
             interactive=True,
             elem_classes="cl-btn-secondary cl-jump-btn"
         )
         jump_step2_btn = gr.Button(
-            "Mở Bước 2 · Mã hóa",
+            "Bước 2 · Mã hóa",
             variant="secondary",
             interactive=False,
             elem_classes="cl-btn-secondary cl-jump-btn"
         )
         jump_step3_btn = gr.Button(
-            "Mở Bước 3 · MITM Lab",
+            "Bước 3 · Đường truyền",
             variant="secondary",
             interactive=False,
             elem_classes="cl-btn-secondary cl-jump-btn"
         )
         jump_step4_btn = gr.Button(
-            "Mở Bước 4 · Kết quả",
+            "Bước 4 · Kết quả",
             variant="secondary",
             interactive=False,
             elem_classes="cl-btn-secondary cl-jump-btn"
@@ -2857,7 +2856,7 @@ with gr.Blocks(**_blocks_kwargs) as app:
                     sample_dropdown = gr.Dropdown(
                         choices=SAMPLE_NAMES,
                         value=None,
-                        label="Danh sách 30 mẫu ngẫu nhiên",
+                        label="Chọn mẫu (30 mẫu ngẫu nhiên)",
                         elem_classes="cl-dropdown",
                         scale=4
                     )
@@ -2870,14 +2869,14 @@ with gr.Blocks(**_blocks_kwargs) as app:
                 sample_info = gr.HTML(_render_sample_meta())
                 step1_hint = gr.HTML("")
                 api_box = gr.Textbox(
-                    label="Chuỗi hành vi API (API Function Sequence)",
+                    label="Chuỗi hàm API",
                     lines=5,
                     interactive=False,
                     elem_classes="cl-code-box"
                 )
                 with gr.Row(elem_classes="cl-action-bar"):
                     step1_close_btn = gr.Button(
-                        "Thu gọn về tổng quan",
+                        "Quay về tổng quan",
                         variant="secondary",
                         elem_classes="cl-btn-secondary"
                     )
@@ -2892,11 +2891,11 @@ with gr.Blocks(**_blocks_kwargs) as app:
             # ------------------------------------------------
             with gr.Column(visible=False, elem_classes="cl-modal-step-body") as step2_panel:
                 sender_status = gr.HTML(_render_client_encryption_diagram())
-                with gr.Accordion("Xem chi tiết mật mã tại Máy gửi (Nonce, Auth Tag, SHA-256, Ciphertext)", open=False):
+                with gr.Accordion("Chi tiết gói tin mã hóa (Nonce, Auth Tag, SHA-256, Ciphertext)", open=False):
                     with gr.Row():
                         nonce_box = gr.Textbox(label="Nonce (96-bit HEX)", interactive=False, elem_classes="cl-mono-input")
                         tag_box = gr.Textbox(label="Auth Tag (128-bit HEX)", interactive=False, elem_classes="cl-mono-input")
-                    sha_box = gr.Textbox(label="SHA-256 dữ liệu gốc (để Máy chủ đối chiếu)", interactive=False, elem_classes="cl-mono-input")
+                    sha_box = gr.Textbox(label="SHA-256 bản gốc", interactive=False, elem_classes="cl-mono-input")
                     encrypted_box = gr.Textbox(
                         label="Ciphertext (HEX)",
                         lines=4,
@@ -2905,7 +2904,7 @@ with gr.Blocks(**_blocks_kwargs) as app:
                     )
                 with gr.Row(elem_classes="cl-action-bar"):
                     step2_back_btn = gr.Button("← Quay lại Bước 1", variant="secondary", elem_classes="cl-btn-secondary")
-                    step2_next_btn = gr.Button("Gửi gói tin từ Máy gửi lên mạng →", variant="primary", elem_classes="cl-btn-primary")
+                    step2_next_btn = gr.Button("Gửi gói tin lên mạng →", variant="primary", elem_classes="cl-btn-primary")
 
             # ------------------------------------------------
             # STEP 3 — NETWORK & TAMPER LAB
@@ -2913,18 +2912,18 @@ with gr.Blocks(**_blocks_kwargs) as app:
             with gr.Column(visible=False, elem_classes="cl-modal-step-body") as step3_panel:
                 tamper_status = gr.HTML(_render_network_transit_diagram("idle"))
                 network_box = gr.Textbox(
-                    label="Gói tin HEX trên đường truyền mà Máy chủ nhận được (Nonce + Ciphertext + Tag — sửa trực tiếp để thử MITM)",
+                    label="Gói tin HEX trên đường truyền (sửa trực tiếp để giả lập MITM)",
                     lines=4,
                     interactive=True,
                     elem_classes="cl-code-box"
                 )
                 with gr.Row():
-                    tamper_btn = gr.Button("Giả lập kẻ tấn công sửa 1 byte (MITM)", variant="secondary", elem_classes="cl-btn-tamper")
-                    restore_btn = gr.Button("Khôi phục gói tin nguyên vẹn", variant="secondary", elem_classes="cl-btn-secondary")
+                    tamper_btn = gr.Button("Sửa 1 byte giả lập MITM", variant="secondary", elem_classes="cl-btn-tamper")
+                    restore_btn = gr.Button("Khôi phục gói tin gốc", variant="secondary", elem_classes="cl-btn-secondary")
                 with gr.Row(elem_classes="cl-action-bar"):
                     step3_back_btn = gr.Button("← Quay lại Bước 2", variant="secondary", elem_classes="cl-btn-secondary")
                     step3_next_btn = gr.Button(
-                        "Máy chủ giải mã & chạy SeMalBERT →",
+                        "Giải mã và phân loại →",
                         variant="primary",
                         elem_classes="cl-btn-primary"
                     )
@@ -2936,7 +2935,7 @@ with gr.Blocks(**_blocks_kwargs) as app:
                 detection_result = gr.HTML(_render_verdict_card("idle"))
                 metrics_html = gr.HTML(_render_metrics_grid())
                 server_verify = gr.HTML(_render_verify_card("idle"))
-                with gr.Accordion("Xem chi tiết kỹ thuật (API khôi phục & SHA-256)", open=False):
+                with gr.Accordion("Chi tiết giải mã (chuỗi API & SHA-256)", open=False):
                     recovered_sha_box = gr.Textbox(
                         label="SHA-256 sau giải mã",
                         interactive=False,
@@ -2950,7 +2949,7 @@ with gr.Blocks(**_blocks_kwargs) as app:
                     )
                 with gr.Row(elem_classes="cl-action-bar"):
                     step4_back_btn = gr.Button(
-                        "← Thử sửa gói tin (Bước 3)",
+                        "← Quay lại Bước 3",
                         variant="secondary",
                         elem_classes="cl-btn-secondary"
                     )
@@ -2960,7 +2959,7 @@ with gr.Blocks(**_blocks_kwargs) as app:
                         elem_classes="cl-btn-secondary"
                     )
                     reset_btn = gr.Button(
-                        "Kiểm thử mẫu mới (Bước 1)",
+                        "Thử mẫu khác",
                         variant="primary",
                         elem_classes="cl-btn-primary"
                     )

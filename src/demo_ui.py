@@ -96,32 +96,32 @@ _SVG_ARROW = (
 # 2. WIZARD METADATA & STATE HELPERS
 # ============================================================
 WIZARD_STEPS = [
-    (1, "Chọn mẫu", "EMBER2024 Test Set"),
-    (2, "Máy gửi mã hóa", "Client · AES-256-GCM"),
-    (3, "Truyền và nhận", "Client → Mạng → Server"),
-    (4, "Máy chủ phân tích", "Xác thực và SeMalBERT")
+    (1, "Chọn mẫu", "Tập test EMBER2024"),
+    (2, "Mã hóa AES-GCM", "Tại máy gửi"),
+    (3, "Truyền qua mạng", "Thử nghiệm MITM"),
+    (4, "Giải mã & dự đoán", "Xác thực + SeMalBERT")
 ]
 
 MODAL_STEP_META = {
     1: (
-        "01 / 04 · Client endpoint",
-        "Chọn mẫu kiểm tra từ Test Set",
-        "Nạp chuỗi gọi hàm API từ một chương trình Win32 để chuẩn bị mã hóa"
+        "Bước 1 / 4",
+        "Chọn mẫu kiểm tra",
+        "Chọn một mẫu Win32 từ tập test EMBER2024 để lấy chuỗi API"
     ),
     2: (
-        "02 / 04 · Máy gửi đóng gói và mã hóa",
-        "Mã hóa chuỗi API bằng AES-256-GCM",
-        "Quá trình tính SHA-256 và mã hóa diễn ra ngay tại máy gửi trước khi gói tin rời thiết bị"
+        "Bước 2 / 4",
+        "Mã hóa tại máy gửi",
+        "Chuỗi API được băm SHA-256 và mã hóa AES-256-GCM trước khi gửi đi"
     ),
     3: (
-        "03 / 04 · Đường truyền mạng",
-        "Truyền gói tin qua mạng tới máy chủ",
-        "Bạn có thể gửi nguyên vẹn để giải mã hoặc giả lập MITM sửa đổi trực tiếp chuỗi HEX"
+        "Bước 3 / 4",
+        "Truyền gói tin qua mạng",
+        "Gửi nguyên bản sang máy chủ hoặc thử sửa một byte để giả lập tấn công MITM"
     ),
     4: (
-        "04 / 04 · Máy chủ phân tích và SeMalBERT",
-        "Xác thực toàn vẹn và phân loại mã độc",
-        "Máy chủ chỉ kích hoạt SeMalBERT khi gói tin vượt qua kiểm tra Authentication Tag và SHA-256"
+        "Bước 4 / 4",
+        "Xác thực và phân loại",
+        "Máy chủ kiểm tra Auth Tag, đối chiếu SHA-256 rồi mới chạy SeMalBERT"
     )
 }
 
@@ -141,7 +141,7 @@ def default_wizard_state():
         "verdict_state": "idle",
         "verdict_note": "",
         "confidence": None,
-        "pb_note": "Bước 01/04: Chọn một mẫu từ EMBER2024 Test Set để bắt đầu",
+        "pb_note": "Bước 1/4: Chọn một mẫu từ tập test EMBER2024 để bắt đầu",
         "pb_tone": "active"
     }
 
@@ -158,10 +158,10 @@ def format_launch_cta(state):
     max_step = int(state.get("max_step", 1))
     verdict = state.get("verdict_state", "idle")
     if verdict != "idle" and max_step >= 4:
-        return "Xem lại kết quả (Bước 04) →"
+        return "Xem lại kết quả (Bước 4) →"
     if state.get("sample_name") or max_step > 1:
-        return f"Tiếp tục tại Bước {cur:02d} →"
-    return "Bắt đầu mô phỏng (Bước 01) →"
+        return f"Tiếp tục Bước {cur} →"
+    return "Bắt đầu mô phỏng →"
 
 
 # ============================================================
@@ -185,21 +185,20 @@ TOPNAV_HTML = (
 
 HERO_HTML = (
     '<div class="cl-hero-head">'
-    '<div class="cl-step-kicker">Phòng thí nghiệm phân tích mã độc và mật mã đường truyền</div>'
+    '<div class="cl-step-kicker">Mô phỏng bảo mật đường truyền &amp; phân loại mã độc</div>'
     '<h1 class="cl-hero-title">Phát hiện mã độc qua kênh mã hóa AES-256-GCM</h1>'
     '<p class="cl-hero-desc">'
-    'Kiểm chứng khép kín 4 công đoạn: chọn chuỗi hành vi API Win32 tại client, '
-    'đóng gói AES-256-GCM kèm SHA-256, thử nghiệm tấn công sửa byte MITM trên kênh mạng '
-    'và phân loại bằng mô hình SeMalBERT tại máy chủ.'
+    'Mô phỏng đầy đủ 4 bước từ lấy chuỗi API Win32, mã hóa AES-256-GCM kèm SHA-256, '
+    'giả lập sửa gói tin trên đường truyền cho tới giải mã và phân loại bằng SeMalBERT.'
     '</p>'
     '<div class="cl-spec-strip" aria-label="Cấu trúc luồng xử lý">'
-    '<span class="cl-spec-item"><span class="cl-keycap">01</span> Win32 API sequence</span>'
+    '<span class="cl-spec-item"><span class="cl-keycap">01</span> Chuỗi API Win32</span>'
     '<span class="cl-spec-arrow" aria-hidden="true">→</span>'
     '<span class="cl-spec-item"><span class="cl-keycap">02</span> Nonce 12B · Ciphertext · Tag 16B</span>'
     '<span class="cl-spec-arrow" aria-hidden="true">→</span>'
-    '<span class="cl-spec-item"><span class="cl-keycap">03</span> MITM tamper check</span>'
+    '<span class="cl-spec-item"><span class="cl-keycap">03</span> Kiểm tra sửa gói tin</span>'
     '<span class="cl-spec-arrow" aria-hidden="true">→</span>'
-    '<span class="cl-spec-item"><span class="cl-keycap">04</span> SeMalBERT verdict</span>'
+    '<span class="cl-spec-item"><span class="cl-keycap">04</span> Phân loại SeMalBERT</span>'
     '</div>'
     '</div>'
 )
@@ -246,49 +245,49 @@ def render_overview_board(state):
         s1_summary = f"{sample_name} ({api_count:,} API · {sample_label})"
     else:
         s1_pill = ("info", "Sẵn sàng")
-        s1_summary = "Chọn 1 trong 30 mẫu Win32 từ EMBER2024 Test Set"
+        s1_summary = "Chọn 1 trong 30 mẫu Win32 từ tập test EMBER2024"
 
     if encrypted:
         s2_pill = ("success", "Đã mã hóa")
         s2_summary = f"Đã đóng gói {total_bytes:,} bytes (Nonce 12B + Ciphertext + Tag 16B)"
     elif sample_name:
-        s2_pill = ("neutral", "Chờ thực hiện")
-        s2_summary = "Sẵn sàng mã hóa chuỗi API bằng khóa AES-256-GCM tại client"
+        s2_pill = ("neutral", "Chờ mã hóa")
+        s2_summary = "Sẵn sàng mã hóa chuỗi API bằng AES-256-GCM tại máy gửi"
     else:
-        s2_pill = ("neutral", "Chờ Bước 01")
-        s2_summary = "Tạo SHA-256 gốc và mã hóa AES-256-GCM ngay trên máy gửi"
+        s2_pill = ("neutral", "Chờ Bước 1")
+        s2_summary = "Tạo SHA-256 và mã hóa AES-256-GCM ngay tại máy gửi"
 
     if transit_state == "tampered":
-        s3_pill = ("error", "MITM đã sửa")
-        s3_summary = "Gói tin HEX trên đường truyền đã bị chỉnh sửa — sẵn sàng kiểm chứng chặn tại Bước 04"
+        s3_pill = ("error", "Đã bị sửa")
+        s3_summary = "Gói tin HEX trên mạng đã bị sửa — Bước 4 sẽ phát hiện và chặn"
     elif transit_state == "intact":
         s3_pill = ("info", "Nguyên vẹn")
-        s3_summary = f"Gói tin {total_bytes:,} bytes đã đến máy chủ nguyên vẹn (có thể thử MITM)"
+        s3_summary = f"Gói tin {total_bytes:,} bytes đã đến máy chủ nguyên vẹn (có thể thử sửa MITM)"
     else:
-        s3_pill = ("neutral", "Chờ Bước 02")
-        s3_summary = "Truyền gói tin qua mạng và thử nghiệm sửa byte giả lập tấn công MITM"
+        s3_pill = ("neutral", "Chờ Bước 2")
+        s3_summary = "Gửi gói tin lên mạng hoặc thử sửa byte giả lập MITM"
 
     if verdict_state == "malware":
         s4_pill = ("error", "Malware")
-        s4_summary = f"Xác thực hợp lệ · SeMalBERT phát hiện mã độc ({float(confidence or 0):.2f}%)"
+        s4_summary = f"Hợp lệ · SeMalBERT dự đoán Malware ({float(confidence or 0):.2f}%)"
     elif verdict_state == "benign":
         s4_pill = ("success", "Benign")
-        s4_summary = f"Xác thực hợp lệ · SeMalBERT kết luận an toàn ({float(confidence or 0):.2f}%)"
+        s4_summary = f"Hợp lệ · SeMalBERT dự đoán Benign ({float(confidence or 0):.2f}%)"
     elif verdict_state == "blocked":
         s4_pill = ("error", "Đã chặn")
         s4_summary = (state.get("verdict_note") or "Sai Auth Tag hoặc SHA-256 — máy chủ từ chối chạy SeMalBERT").rstrip(".")
     elif max_step >= 3:
         s4_pill = ("neutral", "Sẵn sàng")
-        s4_summary = "Giải mã AES-256-GCM, đối chiếu SHA-256 và phân loại bằng SeMalBERT"
+        s4_summary = "Giải mã AES-256-GCM, kiểm tra SHA-256 và chạy SeMalBERT"
     else:
-        s4_pill = ("neutral", "Chờ Bước 03")
-        s4_summary = "Xác thực Authentication Tag, kiểm tra SHA-256 và chạy mô hình SeMalBERT"
+        s4_pill = ("neutral", "Chờ Bước 3")
+        s4_summary = "Xác thực Auth Tag, kiểm tra SHA-256 và phân loại bằng SeMalBERT"
 
     cards_data = [
-        (1, "01", "Client", "Chọn mẫu kiểm tra", s1_pill, s1_summary),
-        (2, "02", "AES-256-GCM", "Máy gửi mã hóa", s2_pill, s2_summary),
-        (3, "03", "Kênh mạng", "Truyền và MITM Lab", s3_pill, s3_summary),
-        (4, "04", "Server và AI", "Xác thực và SeMalBERT", s4_pill, s4_summary)
+        (1, "01", "Máy gửi", "Chọn mẫu API", s1_pill, s1_summary),
+        (2, "02", "AES-256-GCM", "Mã hóa gói tin", s2_pill, s2_summary),
+        (3, "03", "Đường truyền", "Gửi & thử MITM", s3_pill, s3_summary),
+        (4, "04", "Máy chủ", "Xác thực & SeMalBERT", s4_pill, s4_summary)
     ]
 
     cards_html = []
@@ -403,7 +402,7 @@ def render_sample_meta(sample_name=None, label_text=None, api_count=None):
     if not sample_name:
         return (
             '<div class="cl-meta-empty" role="status">'
-            'Chọn một mẫu ở danh sách trên hoặc nhấn <strong>Chọn ngẫu nhiên</strong> để nạp chuỗi API'
+            'Chọn một mẫu trong danh sách hoặc bấm <strong>Chọn ngẫu nhiên</strong> để xem chuỗi API'
             '</div>'
         )
     safe_name = _html.escape(str(sample_name))
@@ -411,13 +410,13 @@ def render_sample_meta(sample_name=None, label_text=None, api_count=None):
     label_tone = "error" if str(label_text).lower() == "malware" else "success"
     return (
         '<div class="cl-meta-grid">'
-        '<div class="cl-meta-item"><span class="cl-meta-label">Mẫu kiểm tra</span>'
+        '<div class="cl-meta-item"><span class="cl-meta-label">Mẫu</span>'
         f'<span class="cl-meta-val">{safe_name}</span></div>'
-        '<div class="cl-meta-item"><span class="cl-meta-label">Nguồn dữ liệu</span>'
-        '<span class="cl-meta-val">EMBER2024 Test Set</span></div>'
-        '<div class="cl-meta-item"><span class="cl-meta-label">Nhãn thực tế</span>'
+        '<div class="cl-meta-item"><span class="cl-meta-label">Tập dữ liệu</span>'
+        '<span class="cl-meta-val">EMBER2024 Test</span></div>'
+        '<div class="cl-meta-item"><span class="cl-meta-label">Nhãn gốc</span>'
         f'<span class="cl-tag cl-tag-{label_tone}">{safe_label}</span></div>'
-        '<div class="cl-meta-item"><span class="cl-meta-label">Số lượng API</span>'
+        '<div class="cl-meta-item"><span class="cl-meta-label">Số hàm API</span>'
         f'<span class="cl-meta-val cl-num">{int(api_count):,}</span></div>'
         '</div>'
     )
@@ -428,57 +427,57 @@ def render_verify_card(state, detail=""):
         return render_status_card(
             "neutral",
             "Chờ kiểm tra",
-            "Chưa xác thực tính toàn vẹn",
-            "Hệ thống sẽ xác thực Authentication Tag và SHA-256 trước khi chạy mô hình"
+            "Chưa xác thực gói tin",
+            "Máy chủ sẽ kiểm tra Auth Tag và SHA-256 trước khi chạy mô hình"
         )
     if state == "ok":
         checks = [
-            "Authentication Tag (GCM 128-bit) hợp lệ",
+            "Auth Tag (GCM 128-bit) hợp lệ",
             "Giải mã AES-256-GCM thành công",
-            "SHA-256 khớp hoàn toàn với dữ liệu gốc",
-            "Chuỗi API được khôi phục nguyên vẹn"
+            "SHA-256 trùng khớp bản gốc",
+            "Chuỗi API khôi phục nguyên vẹn"
         ]
         rows = "".join(f'<li>{_SVG_CHECK}<span>{c}</span></li>' for c in checks)
         return (
             '<div class="cl-verify cl-tone-success" role="status" aria-live="polite">'
             '<div class="cl-status-head">'
-            f'<span class="cl-tag cl-tag-success">{_SVG_CHECK}<span>Đã xác thực</span></span>'
-            '<span class="cl-status-title">Toàn vẹn mật mã đạt yêu cầu</span>'
+            f'<span class="cl-tag cl-tag-success">{_SVG_CHECK}<span>Hợp lệ</span></span>'
+            '<span class="cl-status-title">Gói tin toàn vẹn</span>'
             '</div>'
             f'<ul class="cl-checklist">{rows}</ul>'
             '</div>'
         )
-    return render_status_card("error", "Từ chối", "Xác thực toàn vẹn thất bại", detail)
+    return render_status_card("error", "Từ chối", "Xác thực thất bại", detail)
 
 
 def render_verdict_card(state, detail=""):
     if state == "idle":
         return render_status_card(
             "neutral",
-            "Chờ phân tích",
-            "Chưa chạy suy luận SeMalBERT",
-            "Mô hình chỉ chạy sau khi dữ liệu vượt qua xác thực AES-GCM và SHA-256"
+            "Chờ kết quả",
+            "Chưa chạy SeMalBERT",
+            "Mô hình chỉ chạy sau khi gói tin vượt qua kiểm tra Auth Tag và SHA-256"
         )
     if state == "malware":
         return (
             '<div class="cl-verdict cl-verdict-malware" role="status" aria-live="polite">'
-            '<div class="cl-verdict-eyebrow">Kết quả phân loại SeMalBERT</div>'
+            '<div class="cl-verdict-eyebrow">Kết quả SeMalBERT</div>'
             '<div class="cl-verdict-title">Phát hiện mã độc — Malware</div>'
-            '<p class="cl-verdict-desc">Chuỗi hành vi API mang đặc trưng của phần mềm độc hại</p>'
+            '<p class="cl-verdict-desc">Chuỗi API có dấu hiệu hành vi của phần mềm độc hại</p>'
             '</div>'
         )
     if state == "benign":
         return (
             '<div class="cl-verdict cl-verdict-benign" role="status" aria-live="polite">'
-            '<div class="cl-verdict-eyebrow">Kết quả phân loại SeMalBERT</div>'
-            '<div class="cl-verdict-title">Chương trình an toàn — Benign</div>'
-            '<p class="cl-verdict-desc">Chuỗi hành vi API phù hợp với phần mềm bình thường</p>'
+            '<div class="cl-verdict-eyebrow">Kết quả SeMalBERT</div>'
+            '<div class="cl-verdict-title">Tệp an toàn — Benign</div>'
+            '<p class="cl-verdict-desc">Chuỗi API phù hợp với phần mềm thông thường</p>'
             '</div>'
         )
-    safe_detail = _html.escape(str(detail or "Dữ liệu không hợp lệ nên suy luận bị hủy bỏ"))
+    safe_detail = _html.escape(str(detail or "Gói tin không hợp lệ nên máy chủ bỏ qua bước phân loại"))
     return (
         '<div class="cl-verdict cl-verdict-blocked" role="status" aria-live="polite">'
-        '<div class="cl-verdict-eyebrow">Chính sách bảo mật đã chặn</div>'
+        '<div class="cl-verdict-eyebrow">Đã chặn suy luận</div>'
         '<div class="cl-verdict-title">Không chạy SeMalBERT</div>'
         f'<p class="cl-verdict-desc">{safe_detail}</p>'
         '</div>'
@@ -531,7 +530,7 @@ def render_metrics_grid(benign_pct=None, malware_pct=None, confidence_pct=None):
         f'<span class="cl-metric-val">{m_val:.2f}%</span>'
         '</div>'
         f'<div class="cl-metric-box cl-metric-focus {dominant_cls}">'
-        '<span class="cl-meta-label">Độ tin cậy dự đoán</span>'
+        '<span class="cl-meta-label">Độ tin cậy</span>'
         f'<span class="cl-metric-val">{c_val:.2f}%</span>'
         '</div>'
         '</div>'
@@ -546,25 +545,25 @@ def render_client_encryption_diagram(
         return render_status_card(
             "neutral",
             "Chờ mã hóa",
-            "Máy gửi (Client) chưa đóng gói dữ liệu",
-            "Chọn một mẫu ở Bước 01 để máy gửi thực hiện mã hóa AES-256-GCM"
+            "Máy gửi chưa đóng gói dữ liệu",
+            "Chọn một mẫu ở Bước 1 để mã hóa AES-256-GCM"
         )
     safe_name = _html.escape(str(sample_name))
     return (
         '<div class="cl-flow-box" role="status" aria-live="polite">'
         '<div class="cl-actor-strip">'
         '<div class="cl-actor is-active">'
-        f'<div class="cl-actor-top">{_SVG_LAPTOP}<span class="cl-actor-role">Máy gửi (Client)</span></div>'
-        '<div class="cl-actor-state">Đang mã hóa bằng khóa AES-256</div>'
+        f'<div class="cl-actor-top">{_SVG_LAPTOP}<span class="cl-actor-role">Máy gửi</span></div>'
+        '<div class="cl-actor-state">Mã hóa bằng khóa AES-256</div>'
         '</div>'
         f'<div class="cl-flow-conn">{_SVG_ARROW}<span>Chuẩn bị gửi</span></div>'
         '<div class="cl-actor is-muted">'
-        f'<div class="cl-actor-top">{_SVG_GLOBE}<span class="cl-actor-role">Kênh mạng</span></div>'
-        '<div class="cl-actor-state">Chưa phát gói tin</div>'
+        f'<div class="cl-actor-top">{_SVG_GLOBE}<span class="cl-actor-role">Đường truyền</span></div>'
+        '<div class="cl-actor-state">Chưa gửi gói tin</div>'
         '</div>'
         f'<div class="cl-flow-conn">{_SVG_ARROW}<span>Chờ nhận</span></div>'
         '<div class="cl-actor is-muted">'
-        f'<div class="cl-actor-top">{_SVG_SERVER}<span class="cl-actor-role">Máy chủ (Server)</span></div>'
+        f'<div class="cl-actor-top">{_SVG_SERVER}<span class="cl-actor-role">Máy chủ</span></div>'
         '<div class="cl-actor-state">Chưa nhận dữ liệu</div>'
         '</div>'
         '</div>'
@@ -573,16 +572,16 @@ def render_client_encryption_diagram(
         '<div class="cl-transform-kicker">Dữ liệu gốc tại máy gửi</div>'
         f'<div class="cl-transform-main">{safe_name} · <span class="cl-num">{int(api_count):,} API</span> '
         f'(<span class="cl-num">{int(plain_bytes):,} B</span>)</div>'
-        '<div class="cl-transform-note">Tính SHA-256 gốc để đối chiếu toàn vẹn. Plaintext không rời khỏi thiết bị.</div>'
+        '<div class="cl-transform-note">Tính SHA-256 để đối chiếu sau giải mã. Plaintext không gửi qua mạng.</div>'
         '</div>'
         '<div class="cl-transform-col is-dark">'
-        f'<div class="cl-transform-kicker">Khung gói tin AES-256-GCM (<span class="cl-num">{int(total_bytes):,} bytes</span>)</div>'
+        f'<div class="cl-transform-kicker">Gói tin AES-256-GCM (<span class="cl-num">{int(total_bytes):,} bytes</span>)</div>'
         '<div class="cl-packet-bar" aria-label="Cấu trúc gói tin gồm Nonce 12B, Ciphertext và Auth Tag 16B">'
         '<span class="cl-pkt-seg is-nonce">Nonce · 12B</span>'
         f'<span class="cl-pkt-seg is-cipher">Ciphertext · {int(cipher_bytes):,}B</span>'
         '<span class="cl-pkt-seg is-tag">Auth Tag · 16B</span>'
         '</div>'
-        '<div class="cl-transform-note">Chỉ 3 phân đoạn mã hóa này được đưa lên kênh mạng ở Bước 03</div>'
+        '<div class="cl-transform-note">Chỉ 3 phần dữ liệu đã mã hóa này được gửi lên mạng ở Bước 3</div>'
         '</div>'
         '</div>'
         '</div>'
@@ -593,26 +592,26 @@ def render_network_transit_diagram(state="idle", total_bytes=0, detail=""):
     if state == "idle":
         return render_status_card(
             "neutral",
-            "Chờ truyền",
+            "Chờ gửi",
             "Chưa có gói tin trên đường truyền",
-            "Mã hóa dữ liệu tại máy gửi (Bước 02) trước khi đưa gói tin lên mạng"
+            "Mã hóa dữ liệu ở Bước 2 trước khi gửi lên mạng"
         )
 
     is_tampered = state == "tampered"
     mid_cls = "cl-actor is-danger" if is_tampered else "cl-actor is-active"
     srv_cls = "cl-actor is-warn" if is_tampered else "cl-actor is-ready"
     arrow2_cls = "cl-flow-conn is-danger" if is_tampered else "cl-flow-conn is-ok"
-    mid_badge = "MITM đã sửa gói tin" if is_tampered else "Gói tin nguyên vẹn"
+    mid_badge = "Đã bị sửa (MITM)" if is_tampered else "Nguyên vẹn"
     mid_tag_cls = "cl-tag cl-tag-error" if is_tampered else "cl-tag cl-tag-info"
     mid_text = (
         _html.escape(str(detail))
         if is_tampered and detail
-        else "Bên nghe lén chỉ thấy chuỗi HEX, không có khóa AES-256 nên không đọc được API"
+        else "Bên nghe lén chỉ thấy chuỗi HEX, không có khóa AES-256 nên không đọc được nội dung"
     )
     srv_text = (
-        "Đã nhận gói tin bị biến đổi — Bước 04 sẽ phát hiện sai Auth Tag và chặn"
+        "Đã nhận gói tin bị sửa — Bước 4 sẽ phát hiện sai Auth Tag và chặn"
         if is_tampered
-        else f"Đã nhận đủ {int(total_bytes):,} bytes (chưa giải mã), sẵn sàng xác thực ở Bước 04"
+        else f"Đã nhận {int(total_bytes):,} bytes (chưa giải mã), sẵn sàng xác thực ở Bước 4"
     )
     arrow2_label = "Gói tin bị sửa" if is_tampered else "Đến máy chủ"
 
@@ -620,18 +619,18 @@ def render_network_transit_diagram(state="idle", total_bytes=0, detail=""):
         '<div class="cl-flow-box" role="status" aria-live="polite">'
         '<div class="cl-actor-strip">'
         '<div class="cl-actor is-done">'
-        f'<div class="cl-actor-top">{_SVG_LAPTOP}<span class="cl-actor-role">01 · Máy gửi (Client)</span></div>'
+        f'<div class="cl-actor-top">{_SVG_LAPTOP}<span class="cl-actor-role">1. Máy gửi</span></div>'
         f'<div class="cl-actor-state">Đã gửi gói tin mã hóa (<span class="cl-num">{int(total_bytes):,} B</span>)</div>'
         '</div>'
         f'<div class="cl-flow-conn is-ok">{_SVG_ARROW}<span>Gửi lên mạng</span></div>'
         f'<div class="{mid_cls}">'
-        f'<div class="cl-actor-top">{_SVG_GLOBE}<span class="cl-actor-role">02 · Kênh mạng / MITM</span></div>'
+        f'<div class="cl-actor-top">{_SVG_GLOBE}<span class="cl-actor-role">2. Đường truyền</span></div>'
         f'<div class="cl-actor-badge"><span class="{mid_tag_cls}">{mid_badge}</span></div>'
         f'<div class="cl-actor-state">{mid_text}</div>'
         '</div>'
         f'<div class="{arrow2_cls}">{_SVG_ARROW}<span>{arrow2_label}</span></div>'
         f'<div class="{srv_cls}">'
-        f'<div class="cl-actor-top">{_SVG_SERVER}<span class="cl-actor-role">03 · Máy chủ (Server)</span></div>'
+        f'<div class="cl-actor-top">{_SVG_SERVER}<span class="cl-actor-role">3. Máy chủ</span></div>'
         f'<div class="cl-actor-state">{srv_text}</div>'
         '</div>'
         '</div>'
@@ -711,7 +710,13 @@ body, .gradio-container {
 .gradio-container {
     max-width: 1024px !important;
     margin: 0 auto !important;
-    padding: 0 24px 40px 24px !important;
+    padding: 0 !important;
+}
+
+/* Override Gradio .prose * color rule on inline SVG paths and dark/colored UI elements */
+.cl-icon *,
+.cl-brand-mark * {
+    color: inherit !important;
 }
 
 /* Hide Gradio built-in footer only — keep custom .cl-footer visible */
@@ -901,7 +906,7 @@ body, .gradio-container {
 .cl-ov-card.is-active .cl-keycap {
     background: var(--cl-accent);
     border-color: var(--cl-accent);
-    color: var(--cl-on-accent);
+    color: var(--cl-on-accent) !important;
 }
 
 .cl-ov-card.is-unlocked {
@@ -994,31 +999,36 @@ body, .gradio-container {
 .cl-tag-neutral {
     background: var(--cl-surface-raised);
     border-color: var(--cl-hairline);
-    color: var(--cl-text-secondary);
+    color: var(--cl-text-secondary) !important;
 }
 
 .cl-tag-info {
     background: var(--cl-accent-soft);
     border-color: rgba(29, 78, 216, 0.20);
-    color: var(--cl-accent);
+    color: var(--cl-accent) !important;
 }
 
 .cl-tag-success {
     background: var(--cl-positive-bg);
     border-color: var(--cl-positive-border);
-    color: var(--cl-positive);
+    color: var(--cl-positive) !important;
 }
 
 .cl-tag-warning {
     background: var(--cl-warning-bg);
     border-color: var(--cl-warning-border);
-    color: var(--cl-warning);
+    color: var(--cl-warning) !important;
 }
 
 .cl-tag-error {
     background: var(--cl-negative-bg);
     border-color: var(--cl-negative-border);
-    color: var(--cl-negative);
+    color: var(--cl-negative) !important;
+}
+
+.cl-tag span,
+.cl-tag svg {
+    color: inherit !important;
 }
 
 /* Multi-step Progress Bar (GPU Transform Only) */
@@ -1098,20 +1108,24 @@ body, .gradio-container {
 
 .cl-pb-node.is-current .cl-pb-dot {
     background: var(--cl-accent);
-    color: var(--cl-on-accent);
+    color: var(--cl-on-accent) !important;
     border-color: var(--cl-accent);
 }
 
 .cl-pb-node.is-done .cl-pb-dot {
     background: var(--cl-surface-dark);
-    color: var(--cl-on-dark);
+    color: var(--cl-on-dark) !important;
     border-color: var(--cl-surface-dark);
 }
 
 .cl-pb-node.is-error .cl-pb-dot {
     background: var(--cl-negative);
-    color: var(--cl-on-accent);
+    color: var(--cl-on-accent) !important;
     border-color: var(--cl-negative);
+}
+
+.cl-pb-dot svg {
+    color: inherit !important;
 }
 
 .cl-pb-meta {
@@ -1261,7 +1275,7 @@ body, .gradio-container {
 }
 
 .cl-checklist svg {
-    color: var(--cl-positive);
+    color: var(--cl-positive) !important;
 }
 
 /* Moment 2: Forensic Verdict + Stacked Probability Bar */
@@ -1297,35 +1311,49 @@ body, .gradio-container {
 .cl-verdict-benign {
     background: var(--cl-positive-bg);
     border-color: var(--cl-positive-border);
-    color: var(--cl-positive);
+    color: var(--cl-positive) !important;
+}
+
+.cl-verdict-benign .cl-verdict-eyebrow,
+.cl-verdict-benign .cl-verdict-title {
+    color: var(--cl-positive) !important;
 }
 
 .cl-verdict-benign .cl-verdict-desc {
-    color: var(--cl-text-secondary);
+    color: var(--cl-text-secondary) !important;
 }
 
 .cl-verdict-malware {
     background: var(--cl-negative-bg);
     border-color: var(--cl-negative-border);
-    color: var(--cl-negative);
+    color: var(--cl-negative) !important;
+}
+
+.cl-verdict-malware .cl-verdict-eyebrow,
+.cl-verdict-malware .cl-verdict-title {
+    color: var(--cl-negative) !important;
 }
 
 .cl-verdict-malware .cl-verdict-desc {
-    color: var(--cl-text-secondary);
+    color: var(--cl-text-secondary) !important;
 }
 
 .cl-verdict-blocked {
     background: var(--cl-surface-dark);
     border-color: var(--cl-surface-dark);
-    color: var(--cl-on-dark);
+    color: var(--cl-on-dark) !important;
+}
+
+.cl-verdict-blocked .cl-verdict-title {
+    color: var(--cl-on-dark) !important;
 }
 
 .cl-verdict-blocked .cl-verdict-eyebrow {
-    color: #fbbf24;
+    color: #fbbf24 !important;
 }
 
 .cl-verdict-blocked .cl-verdict-desc {
-    color: var(--cl-on-dark-muted);
+    color: var(--cl-on-dark-muted) !important;
 }
 
 .cl-metrics-wrap {
@@ -1523,8 +1551,12 @@ body, .gradio-container {
     white-space: nowrap;
 }
 
-.cl-flow-conn.is-ok { color: var(--cl-positive); }
-.cl-flow-conn.is-danger { color: var(--cl-negative); font-weight: 500; }
+.cl-flow-conn.is-ok { color: var(--cl-positive) !important; }
+.cl-flow-conn.is-danger { color: var(--cl-negative) !important; font-weight: 500; }
+.cl-flow-conn span,
+.cl-flow-conn svg {
+    color: inherit !important;
+}
 
 .cl-transform-grid {
     display: grid;
@@ -1556,8 +1588,9 @@ body, .gradio-container {
     color: var(--cl-text-muted);
 }
 
-.cl-transform-col.is-dark .cl-transform-kicker {
-    color: var(--cl-on-dark-muted);
+.cl-transform-col.is-dark .cl-transform-kicker,
+.cl-transform-col.is-dark .cl-transform-kicker .cl-num {
+    color: var(--cl-on-dark-muted) !important;
 }
 
 .cl-transform-main {
@@ -1574,7 +1607,7 @@ body, .gradio-container {
 }
 
 .cl-transform-col.is-dark .cl-transform-note {
-    color: var(--cl-on-dark-muted);
+    color: var(--cl-on-dark-muted) !important;
 }
 
 .cl-packet-bar {
@@ -1597,13 +1630,13 @@ body, .gradio-container {
 .cl-pkt-seg.is-nonce {
     background: rgba(148, 163, 184, 0.14);
     border-color: rgba(148, 163, 184, 0.24);
-    color: #e2e8f0;
+    color: #e2e8f0 !important;
 }
 
 .cl-pkt-seg.is-cipher {
     background: rgba(59, 130, 246, 0.22);
     border-color: rgba(96, 165, 250, 0.36);
-    color: #dbeafe;
+    color: #dbeafe !important;
     flex: 1;
     text-align: center;
 }
@@ -1611,7 +1644,7 @@ body, .gradio-container {
 .cl-pkt-seg.is-tag {
     background: rgba(52, 211, 153, 0.16);
     border-color: rgba(52, 211, 153, 0.30);
-    color: #a7f3d0;
+    color: #a7f3d0 !important;
 }
 
 /* Inputs & Dark HEX Code Windows */
@@ -1863,18 +1896,16 @@ body, .gradio-container {
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
     }
 }
 
 @keyframes clStepIn {
     from {
         opacity: 0;
-        transform: translateY(6px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
@@ -1984,19 +2015,21 @@ body, .gradio-container {
 }
 
 .cl-modal-step-body {
+    position: relative !important;
+    z-index: 5 !important;
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
     box-shadow: none !important;
     overflow: visible !important;
-    animation: clStepIn var(--cl-dur-enter) var(--cl-ease) both;
+    animation: clStepIn var(--cl-dur-enter) var(--cl-ease);
 }
 
 /* Compact Dark Footer */
 .cl-footer {
     margin-top: 24px;
     background: var(--cl-surface-dark);
-    color: var(--cl-on-dark-muted);
+    color: var(--cl-on-dark-muted) !important;
     border: 1px solid var(--cl-surface-dark-elevated);
     border-radius: var(--cl-radius-md);
     padding: 16px 20px;
@@ -2009,29 +2042,30 @@ body, .gradio-container {
     line-height: 16px;
 }
 
-.cl-footer-brand {
+.cl-footer-brand,
+.cl-footer-brand span {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--cl-on-dark);
+    color: var(--cl-on-dark) !important;
     font-size: 13px;
     font-weight: 500;
 }
 
 .cl-footer-brand .cl-brand-mark {
-    color: #93c5fd;
+    color: #93c5fd !important;
 }
 
 .cl-footer-meta {
     font-family: var(--cl-font-mono);
     font-size: 12px;
-    color: var(--cl-on-dark-muted);
+    color: var(--cl-on-dark-muted) !important;
 }
 
 @media (max-width: 768px) {
-    .gradio-container { padding: 0 16px 24px 16px !important; }
-    .cl-hero-card { padding: 20px !important; }
+    .cl-hero-card { padding: 16px !important; }
     .cl-hero-title { font-size: 24px !important; }
+    .cl-spec-strip { padding: 8px 12px; gap: 4px; }
     .cl-ov-grid { grid-template-columns: 1fr; }
     .cl-jump-bar { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     #cl-wizard-modal-backdrop:not(.hide):not(.hidden) { padding: 12px !important; }
@@ -2102,15 +2136,25 @@ MODAL_A11Y_JS = """
         if (nowOpen && !wasOpen) {
             lastTriggerEl = document.activeElement;
             document.body.style.overflow = 'hidden';
-            if (dialog) {
-                requestAnimationFrame(() => dialog.focus({ preventScroll: true }));
+            const modalEl = dialog;
+            if (modalEl) {
+                requestAnimationFrame(() => {
+                    if (modalEl && modalEl.isConnected) {
+                        modalEl.focus({ preventScroll: true });
+                    }
+                });
             }
         } else if (!nowOpen && wasOpen) {
             document.body.style.overflow = '';
-            if (lastTriggerEl && lastTriggerEl.isConnected && typeof lastTriggerEl.focus === 'function') {
-                requestAnimationFrame(() => lastTriggerEl.focus({ preventScroll: true }));
-            }
+            const returnEl = lastTriggerEl;
             lastTriggerEl = null;
+            if (returnEl && returnEl.isConnected && typeof returnEl.focus === 'function') {
+                requestAnimationFrame(() => {
+                    if (returnEl && returnEl.isConnected) {
+                        returnEl.focus({ preventScroll: true });
+                    }
+                });
+            }
         }
         wasOpen = nowOpen;
     }
